@@ -170,7 +170,7 @@ kde-settings/
 
 **Script fails with "command not found":**
 - Ensure Git is installed: `sudo apt install git`
-- For KDE cache rebuild, ensure: `sudo apt install kio`
+- For KDE cache rebuild on Debian/Ubuntu: `sudo apt install kdelibs5-bin` (KDE 5) or check your distribution's package for `kbuildsycoca6` (KDE 6)
 
 **Changes not taking effect:**
 - Some changes require a full logout/login

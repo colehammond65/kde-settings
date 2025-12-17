@@ -181,7 +181,7 @@ case "$1" in
 
         # Ownership
         USER_NAME="$(whoami)"
-        sudo chown -R "$USER_NAME:$USER_NAME" ~/.config ~/.local ~/.bashrc 2>/dev/null || true
+        sudo chown -R "$USER_NAME:$USER_NAME" ~/.config ~/.local ~/.bashrc ~/.bash_profile ~/.bash_aliases 2>/dev/null || true
 
         # Rebuild KDE caches
         if command -v kbuildsycoca6 &> /dev/null; then
@@ -195,7 +195,8 @@ case "$1" in
         echo "Import complete."
         echo ""
         echo "Imported files summary:"
-        echo "  - Config files restored: $(find ~/.config -maxdepth 1 -name 'kde*' -o -name 'plasma*' -o -name 'kwin*' -o -name 'dolphinrc' -o -name 'konsolerc' 2>/dev/null | wc -l)"
+        echo "  - KDE config files: $(find ~/.config -maxdepth 1 \( -name 'kde*' -o -name 'plasma*' -o -name 'kwin*' -o -name 'dolphinrc' -o -name 'konsolerc' -o -name 'kglobalshortcutsrc' -o -name 'krunnerrc' \) 2>/dev/null | wc -l)"
+        echo "  - Bash config files: $(find ~ -maxdepth 1 \( -name '.bashrc' -o -name '.bash_profile' -o -name '.bash_aliases' \) 2>/dev/null | wc -l)"
         echo ""
         echo "Next steps:"
         echo "1. Log out and log back in"
