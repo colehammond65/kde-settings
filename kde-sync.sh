@@ -15,13 +15,65 @@ usage() {
     exit 1
 }
 
+check_dependencies() {
+    local missing_deps=()
+    
+    # Check for required commands
+    if ! command -v git &> /dev/null; then
+        missing_deps+=("git")
+    fi
+    
+    if ! command -v kbuildsycoca6 &> /dev/null; then
+        echo "Warning: kbuildsycoca6 not found. Cache rebuild will be skipped."
+    fi
+    
+    if [ ${#missing_deps[@]} -ne 0 ]; then
+        echo "Error: Missing required dependencies: ${missing_deps[*]}"
+        echo "Please install the missing packages and try again."
+        exit 1
+    fi
+}
+
+machine_agnostic_warning() {
+    cat << 'EOF'
+
+====== IMPORTANT NOTES ======
+This script backs up your KDE Plasma settings, but some settings are machine-specific:
+
+1. Screen Resolution & Monitor Layout: Panel positions and widget placements 
+   may need adjustment on machines with different displays.
+
+2. Device-Specific Settings: Input device configurations (touchpad, mouse) 
+   are hardware-specific and may not apply correctly.
+
+3. Paths: While the script uses relative paths where possible, some absolute 
+   paths in configs may need manual correction.
+
+4. KWin Effects: GPU-specific settings may need adjustment based on hardware.
+
+5. Theme Packages: Ensure all custom themes, icons, and fonts are installed 
+   on the target machine before importing.
+
+After importing, you may need to:
+- Log out and log back in
+- Re-apply your Global Theme from System Settings
+- Manually adjust panel positions for your screen layout
+- Reconfigure input device settings
+============================
+
+EOF
+}
+
 if [[ $# -ne 1 ]]; then
     usage
 fi
 
+check_dependencies
+
 case "$1" in
     -e)
         echo "Starting export..."
+        machine_agnostic_warning
 
         rm -rf "$WORKDIR"
         mkdir -p "$WORKDIR/config" "$WORKDIR/local-share" "$WORKDIR/bash" "$WORKDIR/scripts"
@@ -33,6 +85,25 @@ case "$1" in
         cp -r ~/.config/systemsettings* "$WORKDIR/config/" 2>/dev/null || true
         cp ~/.config/plasmashellrc "$WORKDIR/config/" 2>/dev/null || true
         cp ~/.config/plasma-org.kde.plasma.desktop-appletsrc "$WORKDIR/config/" 2>/dev/null || true
+        
+        # KDE shortcuts and hotkeys
+        cp ~/.config/kglobalshortcutsrc "$WORKDIR/config/" 2>/dev/null || true
+        cp ~/.config/khotkeysrc "$WORKDIR/config/" 2>/dev/null || true
+        
+        # KDE session and system settings
+        cp ~/.config/ksmserverrc "$WORKDIR/config/" 2>/dev/null || true
+        cp ~/.config/kscreenlockerrc "$WORKDIR/config/" 2>/dev/null || true
+        cp ~/.config/krunnerrc "$WORKDIR/config/" 2>/dev/null || true
+        cp ~/.config/plasmanotifyrc "$WORKDIR/config/" 2>/dev/null || true
+        cp ~/.config/klaunchrc "$WORKDIR/config/" 2>/dev/null || true
+        cp ~/.config/kcminputrc "$WORKDIR/config/" 2>/dev/null || true
+        
+        # Dolphin file manager
+        cp ~/.config/dolphinrc "$WORKDIR/config/" 2>/dev/null || true
+        cp -r ~/.local/share/dolphin "$WORKDIR/local-share/" 2>/dev/null || true
+        
+        # Klipper (clipboard manager)
+        cp -r ~/.local/share/klipper "$WORKDIR/local-share/" 2>/dev/null || true
 
         # Konsole
         cp -r ~/.local/share/konsole "$WORKDIR/local-share/" 2>/dev/null || true
@@ -50,6 +121,13 @@ case "$1" in
         cp ~/.bashrc "$WORKDIR/bash/bashrc" 2>/dev/null || true
         cp ~/.bash_profile "$WORKDIR/bash/bash_profile" 2>/dev/null || true
         cp ~/.bash_aliases "$WORKDIR/bash/bash_aliases" 2>/dev/null || true
+        
+        # GTK theme integration
+        cp -r ~/.config/gtk-3.0 "$WORKDIR/config/" 2>/dev/null || true
+        cp -r ~/.config/gtk-4.0 "$WORKDIR/config/" 2>/dev/null || true
+        
+        # Font configuration
+        cp -r ~/.config/fontconfig "$WORKDIR/config/" 2>/dev/null || true
 
         # fastfetch
         cp -r ~/.config/fastfetch "$WORKDIR/config/" 2>/dev/null || true
@@ -58,6 +136,12 @@ case "$1" in
         cp "$0" "$WORKDIR/scripts/kde-sync.sh"
 
         echo "Export complete. Preparing Git repo..."
+        
+        # Count exported files for verification
+        echo "Exported files summary:"
+        echo "  - Config files: $(find "$WORKDIR/config" -type f 2>/dev/null | wc -l)"
+        echo "  - Local share items: $(find "$WORKDIR/local-share" -type f 2>/dev/null | wc -l)"
+        echo "  - Bash configs: $(find "$WORKDIR/bash" -type f 2>/dev/null | wc -l)"
 
         # Initialize repo if needed
         cd "$WORKDIR"
@@ -77,6 +161,7 @@ case "$1" in
 
     -i)
         echo "Starting import..."
+        machine_agnostic_warning
 
         if [[ -d "$CLONE_DIR/.git" ]]; then
             echo "Updating existing repo..."
@@ -99,10 +184,24 @@ case "$1" in
         sudo chown -R "$USER_NAME:$USER_NAME" ~/.config ~/.local ~/.bashrc 2>/dev/null || true
 
         # Rebuild KDE caches
-        kbuildsycoca6 --noincremental
+        if command -v kbuildsycoca6 &> /dev/null; then
+            echo "Rebuilding KDE caches..."
+            kbuildsycoca6 --noincremental
+        else
+            echo "Warning: kbuildsycoca6 not found. KDE caches not rebuilt."
+            echo "You may need to log out and back in for changes to take effect."
+        fi
 
         echo "Import complete."
-        echo "Log out and back in. Re-apply Global Theme if necessary."
+        echo ""
+        echo "Imported files summary:"
+        echo "  - Config files restored: $(find ~/.config -maxdepth 1 -name 'kde*' -o -name 'plasma*' -o -name 'kwin*' -o -name 'dolphinrc' -o -name 'konsolerc' 2>/dev/null | wc -l)"
+        echo ""
+        echo "Next steps:"
+        echo "1. Log out and log back in"
+        echo "2. Re-apply your Global Theme from System Settings if necessary"
+        echo "3. Adjust panel positions if using different screen resolution"
+        echo "4. Verify all custom themes and icons are displayed correctly"
         ;;
 
     *)
