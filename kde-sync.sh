@@ -1,211 +1,115 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-# ====== CONFIG ======
-REPO="https://github.com/colehammond65/kde-settings.git"
-BRANCH="main"
-WORKDIR="$HOME/kde-dotfiles-temp"
-CLONE_DIR="$HOME/kde-dotfiles"
-# ====================
+REPO_URL="https://github.com/colehammond65/kde-settings.git"
+REPO_DIR="$HOME/kde-settings"
 
-usage() {
-    echo "Usage: $0 -e|-i"
-    echo "  -e    Export KDE/Bash setup to Git repo"
-    echo "  -i    Import KDE/Bash setup from Git repo"
-    exit 1
-}
+CONFIG_DIR="$REPO_DIR/config"
+LOCAL_SHARE_DIR="$REPO_DIR/local-share"
+BASH_DIR="$REPO_DIR/bash"
 
+REQUIRED_CMDS=(git rsync)
+
+KDE_CONFIG_FILES=(
+  plasma-org.kde.plasma.desktop-appletsrc
+  plasmashellrc
+  kdeglobals
+  kwinrc
+  kscreenlockerrc
+  kcminputrc
+  konsolerc
+  gtkrc
+)
+
+KDE_SHARE_DIRS=(
+  plasma
+  color-schemes
+  aurorae
+  icons
+  themes
+  wallpapers
+  konsole
+)
+
+# ------------------------------
 check_dependencies() {
-    local missing_deps=()
-    
-    # Check for required commands
-    if ! command -v git &> /dev/null; then
-        missing_deps+=("git")
-    fi
-    
-    if ! command -v kbuildsycoca6 &> /dev/null; then
-        echo "Warning: kbuildsycoca6 not found. Cache rebuild will be skipped."
-    fi
-    
-    if [ ${#missing_deps[@]} -ne 0 ]; then
-        echo "Error: Missing required dependencies: ${missing_deps[*]}"
-        echo "Please install the missing packages and try again."
-        exit 1
-    fi
+  local missing=()
+  for cmd in "${REQUIRED_CMDS[@]}"; do
+    command -v "$cmd" >/dev/null || missing+=("$cmd")
+  done
+  (( ${#missing[@]} == 0 )) || {
+    echo "Missing dependencies: ${missing[*]}"
+    exit 1
+  }
 }
 
-machine_agnostic_warning() {
-    cat << 'EOF'
-
-====== IMPORTANT NOTES ======
-This script backs up your KDE Plasma settings, but some settings are machine-specific:
-
-1. Screen Resolution & Monitor Layout: Panel positions and widget placements 
-   may need adjustment on machines with different displays.
-
-2. Device-Specific Settings: Input device configurations (touchpad, mouse) 
-   are hardware-specific and may not apply correctly.
-
-3. Paths: While the script uses relative paths where possible, some absolute 
-   paths in configs may need manual correction.
-
-4. KWin Effects: GPU-specific settings may need adjustment based on hardware.
-
-5. Theme Packages: Ensure all custom themes, icons, and fonts are installed 
-   on the target machine before importing.
-
-After importing, you may need to:
-- Log out and log back in
-- Re-apply your Global Theme from System Settings
-- Manually adjust panel positions for your screen layout
-- Reconfigure input device settings
-============================
-
-EOF
+# ------------------------------
+enable_fastfetch() {
+  command -v fastfetch >/dev/null || return
+  grep -q fastfetch ~/.bashrc 2>/dev/null || {
+    echo -e "\n# Fastfetch\ncommand -v fastfetch >/dev/null && fastfetch" >> ~/.bashrc
+  }
 }
 
-if [[ $# -ne 1 ]]; then
-    usage
-fi
+# ------------------------------
+export_settings() {
+  echo "Exporting minimal KDE + shell config..."
 
+  mkdir -p "$CONFIG_DIR" "$LOCAL_SHARE_DIR" "$BASH_DIR"
+
+  echo "→ KDE config files"
+  for file in "${KDE_CONFIG_FILES[@]}"; do
+    [[ -f ~/.config/$file ]] && cp ~/.config/$file "$CONFIG_DIR/"
+  done
+
+  echo "→ Fastfetch config"
+  [[ -d ~/.config/fastfetch ]] && rsync -a ~/.config/fastfetch "$CONFIG_DIR/"
+
+  echo "→ KDE shared assets"
+  for dir in "${KDE_SHARE_DIRS[@]}"; do
+    [[ -d ~/.local/share/$dir ]] && rsync -a ~/.local/share/$dir "$LOCAL_SHARE_DIR/"
+  done
+
+  echo "→ Bash config"
+  rsync -a ~/.bashrc ~/.bash_profile ~/.bash_aliases "$BASH_DIR/" 2>/dev/null || true
+
+  cd "$REPO_DIR"
+  git pull origin main --rebase || true
+  git add .
+  git commit -m "Update KDE appearance and shell config" || true
+  git push origin main
+}
+
+# ------------------------------
+import_settings() {
+  echo "Importing KDE appearance and shell config..."
+
+  [[ -d "$REPO_DIR/.git" ]] || git clone "$REPO_URL" "$REPO_DIR"
+  cd "$REPO_DIR" && git pull origin main
+
+  echo "→ Restoring KDE config files"
+  mkdir -p ~/.config
+  rsync -a "$CONFIG_DIR/" ~/.config/
+
+  echo "→ Restoring KDE shared assets"
+  mkdir -p ~/.local/share
+  rsync -a "$LOCAL_SHARE_DIR/" ~/.local/share/
+
+  echo "→ Restoring bash config"
+  rsync -a "$BASH_DIR/" ~/
+
+  enable_fastfetch
+
+  kbuildsycoca6 --noincremental 2>/dev/null || true
+
+  echo "Done. Log out and back in to apply KDE changes."
+}
+
+# ------------------------------
 check_dependencies
 
-case "$1" in
-    -e)
-        echo "Starting export..."
-        machine_agnostic_warning
-
-        rm -rf "$WORKDIR"
-        mkdir -p "$WORKDIR/config" "$WORKDIR/local-share" "$WORKDIR/bash" "$WORKDIR/scripts"
-
-        # KDE / Plasma configs
-        cp -r ~/.config/kde* "$WORKDIR/config/" 2>/dev/null || true
-        cp -r ~/.config/plasma* "$WORKDIR/config/" 2>/dev/null || true
-        cp -r ~/.config/kwin* "$WORKDIR/config/" 2>/dev/null || true
-        cp -r ~/.config/systemsettings* "$WORKDIR/config/" 2>/dev/null || true
-        cp ~/.config/plasmashellrc "$WORKDIR/config/" 2>/dev/null || true
-        cp ~/.config/plasma-org.kde.plasma.desktop-appletsrc "$WORKDIR/config/" 2>/dev/null || true
-        
-        # KDE shortcuts and hotkeys
-        cp ~/.config/kglobalshortcutsrc "$WORKDIR/config/" 2>/dev/null || true
-        cp ~/.config/khotkeysrc "$WORKDIR/config/" 2>/dev/null || true
-        
-        # KDE session and system settings
-        cp ~/.config/ksmserverrc "$WORKDIR/config/" 2>/dev/null || true
-        cp ~/.config/kscreenlockerrc "$WORKDIR/config/" 2>/dev/null || true
-        cp ~/.config/krunnerrc "$WORKDIR/config/" 2>/dev/null || true
-        cp ~/.config/plasmanotifyrc "$WORKDIR/config/" 2>/dev/null || true
-        cp ~/.config/klaunchrc "$WORKDIR/config/" 2>/dev/null || true
-        cp ~/.config/kcminputrc "$WORKDIR/config/" 2>/dev/null || true
-        
-        # Dolphin file manager
-        cp ~/.config/dolphinrc "$WORKDIR/config/" 2>/dev/null || true
-        cp -r ~/.local/share/dolphin "$WORKDIR/local-share/" 2>/dev/null || true
-        
-        # Klipper (clipboard manager)
-        cp -r ~/.local/share/klipper "$WORKDIR/local-share/" 2>/dev/null || true
-
-        # Konsole
-        cp -r ~/.local/share/konsole "$WORKDIR/local-share/" 2>/dev/null || true
-        cp ~/.config/konsolerc "$WORKDIR/config/" 2>/dev/null || true
-
-        # Themes / visuals
-        cp -r ~/.local/share/plasma "$WORKDIR/local-share/" 2>/dev/null || true
-        cp -r ~/.local/share/icons "$WORKDIR/local-share/" 2>/dev/null || true
-        cp -r ~/.local/share/color-schemes "$WORKDIR/local-share/" 2>/dev/null || true
-        cp -r ~/.local/share/aurorae "$WORKDIR/local-share/" 2>/dev/null || true
-        mkdir -p "$WORKDIR/local-share/wallpapers"
-        cp -r ~/.local/share/wallpapers/* "$WORKDIR/local-share/wallpapers/" 2>/dev/null || true
-
-        # Bash
-        cp ~/.bashrc "$WORKDIR/bash/bashrc" 2>/dev/null || true
-        cp ~/.bash_profile "$WORKDIR/bash/bash_profile" 2>/dev/null || true
-        cp ~/.bash_aliases "$WORKDIR/bash/bash_aliases" 2>/dev/null || true
-        
-        # GTK theme integration
-        cp -r ~/.config/gtk-3.0 "$WORKDIR/config/" 2>/dev/null || true
-        cp -r ~/.config/gtk-4.0 "$WORKDIR/config/" 2>/dev/null || true
-        
-        # Font configuration
-        cp -r ~/.config/fontconfig "$WORKDIR/config/" 2>/dev/null || true
-
-        # fastfetch
-        cp -r ~/.config/fastfetch "$WORKDIR/config/" 2>/dev/null || true
-
-        # Include script itself
-        cp "$0" "$WORKDIR/scripts/kde-sync.sh"
-
-        echo "Export complete. Preparing Git repo..."
-        
-        # Count exported files for verification
-        echo "Exported files summary:"
-        echo "  - Config files: $(find "$WORKDIR/config" -type f 2>/dev/null | wc -l)"
-        echo "  - Local share items: $(find "$WORKDIR/local-share" -type f 2>/dev/null | wc -l)"
-        echo "  - Bash configs: $(find "$WORKDIR/bash" -type f 2>/dev/null | wc -l)"
-
-        # Initialize repo if needed
-        cd "$WORKDIR"
-        if [[ ! -d ".git" ]]; then
-            git init
-            git remote add origin "$REPO"
-            git checkout -b "$BRANCH"
-        fi
-
-        git add .
-        git commit -m "KDE & Bash update: $(date +'%Y-%m-%d %H:%M:%S')" || true
-        git push origin "$BRANCH"
-        cd ..
-
-        echo "Dotfiles pushed to $REPO"
-        ;;
-
-    -i)
-        echo "Starting import..."
-        machine_agnostic_warning
-
-        if [[ -d "$CLONE_DIR/.git" ]]; then
-            echo "Updating existing repo..."
-            cd "$CLONE_DIR"
-            git pull origin "$BRANCH"
-        else
-            echo "Cloning repo..."
-            git clone --branch "$BRANCH" "$REPO" "$CLONE_DIR"
-        fi
-
-        # Copy config
-        cp -r "$CLONE_DIR/config/." ~/.config/
-        cp -r "$CLONE_DIR/local-share/." ~/.local/share/
-        cp "$CLONE_DIR/bash/bashrc" ~/.bashrc 2>/dev/null || true
-        cp "$CLONE_DIR/bash/bash_profile" ~/.bash_profile 2>/dev/null || true
-        cp "$CLONE_DIR/bash/bash_aliases" ~/.bash_aliases 2>/dev/null || true
-
-        # Ownership
-        USER_NAME="$(whoami)"
-        sudo chown -R "$USER_NAME:$USER_NAME" ~/.config ~/.local ~/.bashrc ~/.bash_profile ~/.bash_aliases 2>/dev/null || true
-
-        # Rebuild KDE caches
-        if command -v kbuildsycoca6 &> /dev/null; then
-            echo "Rebuilding KDE caches..."
-            kbuildsycoca6 --noincremental
-        else
-            echo "Warning: kbuildsycoca6 not found. KDE caches not rebuilt."
-            echo "You may need to log out and back in for changes to take effect."
-        fi
-
-        echo "Import complete."
-        echo ""
-        echo "Imported files summary:"
-        echo "  - KDE config files: $(find ~/.config -maxdepth 1 \( -name 'kde*' -o -name 'plasma*' -o -name 'kwin*' -o -name 'dolphinrc' -o -name 'konsolerc' -o -name 'kglobalshortcutsrc' -o -name 'krunnerrc' \) 2>/dev/null | wc -l)"
-        echo "  - Bash config files: $(find ~ -maxdepth 1 \( -name '.bashrc' -o -name '.bash_profile' -o -name '.bash_aliases' \) 2>/dev/null | wc -l)"
-        echo ""
-        echo "Next steps:"
-        echo "1. Log out and log back in"
-        echo "2. Re-apply your Global Theme from System Settings if necessary"
-        echo "3. Adjust panel positions if using different screen resolution"
-        echo "4. Verify all custom themes and icons are displayed correctly"
-        ;;
-
-    *)
-        usage
-        ;;
+case "${1:-}" in
+  -e|--export) export_settings ;;
+  -i|--import) import_settings ;;
+  *) echo "Usage: $0 -e | -i" ;;
 esac
