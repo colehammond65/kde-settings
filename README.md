@@ -9,15 +9,23 @@ The setup is managed via a single script: `kde-sync.sh`, which handles both expo
 ## Features
 
 - Backup & restore:
-  - KDE Plasma settings (panels, widgets, layouts)
-  - Konsole profiles
-  - Bash configuration (`.bashrc`, `.bash_profile`, `.bash_aliases`)
-  - Themes, icons, color schemes, Aurorae window decorations
-  - Wallpapers
-  - Fastfetch configuration
+  - **KDE Plasma settings** (panels, widgets, layouts, desktop configuration)
+  - **KDE shortcuts** (global shortcuts, custom hotkeys)
+  - **KDE system settings** (session management, lockscreen, notifications, launcher)
+  - **KDE applications** (Dolphin file manager, KRunner)
+  - **Konsole profiles** and configuration
+  - **Bash configuration** (`.bashrc`, `.bash_profile`, `.bash_aliases`)
+  - **Themes** (KDE themes, icons, color schemes, Aurorae window decorations)
+  - **Wallpapers**
+  - **GTK theme integration** (GTK 3 and GTK 4 settings)
+  - **Font configuration**
+  - **Clipboard manager** (Klipper data)
+  - **Fastfetch configuration**
 - Unified script (`kde-sync.sh`) handles both export and import
+- Dependency checking and validation
 - Automatically pushes exported changes to Git
 - Handles ownership and KDE cache rebuilds for immediate use
+- Machine-agnostic warnings and guidance
 - Tracks itself in the repo for easy reuse
 
 ---
@@ -67,23 +75,107 @@ bash -c "$(wget -qO- https://raw.githubusercontent.com/colehammond65/kde-setting
 This will automatically download the script, clone the repo, and restore your KDE/Bash setup in one step.
 
 ## Notes / Caveats:
-- Different screen resolutions or monitor setups may require adjusting panel positions manually.
-- KDE widgets and panels are stored in:
-    ~/.config/plasmashellrc
-    ~/.config/plasma-org.kde.plasma.desktop-appletsrc
-- Wayland vs X11 differences may require minor adjustments.
-- Only KDE, Bash, Konsole, themes, icons, wallpapers, and fastfetch are tracked — system-specific settings like touchpad, GPU-specific KWin rules, or screen layouts are not included.
-- Ensure all necessary KDE theme packages are installed on the target machine for full visual fidelity.
+
+### Machine-Specific Settings
+The script handles most KDE Plasma settings in a machine-agnostic way, but some settings may require manual adjustment:
+
+- **Screen Resolution & Layout**: Different screen resolutions or monitor setups may require adjusting panel positions and widget placements manually.
+- **Input Devices**: Touchpad, mouse, and keyboard settings are hardware-specific.
+- **KWin Effects**: GPU-specific compositor settings may need adjustment.
+- **Wayland vs X11**: Minor differences between display servers may require adjustments.
+
+### Important Configuration Files Backed Up
+
+**KDE Plasma Core:**
+- `plasmashellrc` - Panel layouts and widgets
+- `plasma-org.kde.plasma.desktop-appletsrc` - Widget configurations
+- All `kde*`, `plasma*`, `kwin*` configs
+
+**KDE Applications & Settings:**
+- `kglobalshortcutsrc` - Global keyboard shortcuts
+- `khotkeysrc` - Custom shortcuts
+- `ksmserverrc` - Session management
+- `kscreenlockerrc` - Lockscreen settings
+- `krunnerrc` - KRunner settings
+- `plasmanotifyrc` - Notification settings
+- `dolphinrc` - Dolphin file manager settings
+- `konsolerc` - Konsole terminal settings
+
+**Themes & Appearance:**
+- `~/.local/share/plasma` - Plasma themes
+- `~/.local/share/icons` - Icon themes
+- `~/.local/share/color-schemes` - Color schemes
+- `~/.local/share/aurorae` - Window decorations
+- `~/.local/share/wallpapers` - Wallpapers
+- `~/.config/gtk-3.0` and `gtk-4.0` - GTK theme integration
+- `~/.config/fontconfig` - Font configuration
+
+**Shell & Terminal:**
+- `.bashrc`, `.bash_profile`, `.bash_aliases` - Bash configuration
+- `~/.local/share/konsole` - Konsole profiles
+
+### Prerequisites
+- Git must be installed
+- For full functionality, ensure `kbuildsycoca6` is available (part of KDE Frameworks)
+- For theme/icon restoration, ensure the required theme packages are installed on the target machine
 
 ## Structure
 ```
 kde-settings/
 ├── kde-sync.sh       # Unified import/export script
-├── config/           # KDE configs, panels, widgets, fastfetch
-├── local-share/      # Themes, icons, wallpapers, Konsole profiles
+├── config/           # KDE configs, panels, widgets, fastfetch, GTK, fonts
+├── local-share/      # Themes, icons, wallpapers, Konsole profiles, Dolphin, Klipper
 ├── bash/             # Bash configuration
 └── README.md
 ```
+
+## Troubleshooting
+
+### Import Issues
+
+**Panels or widgets don't appear correctly:**
+- Log out completely and log back in
+- Try re-applying your Global Theme from System Settings
+- If using different screen resolution, manually adjust panel positions
+
+**Themes or icons missing:**
+- Ensure the theme/icon packages are installed: `sudo apt install <theme-package-name>`
+- Check System Settings → Appearance to verify theme availability
+
+**Konsole profiles not showing:**
+- Restart Konsole after import
+- Check if profiles exist in `~/.local/share/konsole/`
+
+**Shortcuts not working:**
+- Check System Settings → Shortcuts for conflicts
+- Some shortcuts may conflict with new system-specific settings
+
+**Permission errors:**
+- The script attempts to fix ownership automatically
+- If issues persist, manually run: `sudo chown -R $USER:$USER ~/.config ~/.local`
+
+### Export Issues
+
+**Git push fails:**
+- Ensure you have write access to the repository
+- Check your Git credentials are configured correctly
+- Verify the REPO URL in the script matches your repository
+
+**Missing files after export:**
+- Check the export summary for file counts
+- Some files may not exist if features aren't configured
+- Review the script output for any error messages
+
+### General Issues
+
+**Script fails with "command not found":**
+- Ensure Git is installed: `sudo apt install git`
+- For KDE cache rebuild on Debian/Ubuntu: `sudo apt install kdelibs5-bin` (KDE 5) or check your distribution's package for `kbuildsycoca6` (KDE 6)
+
+**Changes not taking effect:**
+- Some changes require a full logout/login
+- Try restarting Plasma: `kquitapp5 plasmashell && plasmashell &` (KDE 5) or `kquitapp6 plasmashell && plasmashell &` (KDE 6)
+
 ## License
 
 This repository is personal configuration files and scripts. Feel free to reuse, adapt, or modify for your own setup.
