@@ -1,0 +1,7 @@
+[Daemon]
+Autolock=false
+Timeout=0
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=/home/cole/OneDrive/Pictures/Wallpapers/black-and-white-photo-of-a-pair-of-scissors.jpg
+PreviewImage=/home/cole/OneDrive/Pictures/Wallpapers/black-and-white-photo-of-a-pair-of-scissors.jpg

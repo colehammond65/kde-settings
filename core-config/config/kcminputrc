@@ -1,0 +1,31 @@
+[Libinput][10248][514][ASUF1204:00 2808:0202 Mouse]
+PointerAccelerationProfile=1
+
+[Libinput][10248][514][ASUF1204:00 2808:0202 Touchpad]
+ClickMethod=2
+DisableWhileTyping=false
+NaturalScroll=true
+PointerAccelerationProfile=1
+TapAndDrag=false
+TapDragLock=false
+
+[Libinput][1133][16553][Logitech PRO X 2]
+PointerAccelerationProfile=1
+
+[Libinput][1133][49307][Logitech PRO X 2]
+PointerAccelerationProfile=1
+
+[Libinput][1133][50002][Logitech PRO X TKL Mouse]
+PointerAccelerationProfile=1
+
+[Libinput][1133][50498][Logitech Wireless Receiver Mouse]
+PointerAccelerationProfile=1
+
+[Libinput][1133][50503][Logitech USB Receiver]
+PointerAccelerationProfile=1
+
+[Libinput][1133][50509][Logitech USB Receiver]
+PointerAccelerationProfile=1
+
+[Mouse]
+cursorTheme=We10XOS-cursors

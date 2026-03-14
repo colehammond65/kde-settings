@@ -1,181 +1,149 @@
 # KDE Settings Sync
 
-This repository contains a portable backup of my KDE Plasma desktop configuration, Konsole profiles, Bash setup, themes, icons, wallpapers, and fastfetch configuration. It allows you to easily **sync your desktop setup across multiple machines** or restore your configuration on a new system.
+Portable KDE Plasma sync with a safer default workflow.
 
-The setup is managed via a single script: `kde-sync.sh`, which handles both exporting and importing your settings to/from this Git repository.
+The repo is managed by `kde-sync.sh`, which exports and imports your desktop setup across Linux machines.
 
----
+## What Changed
+
+This project now uses a **split snapshot model**:
+
+- **Core profile** (small, fast, portable): KDE config files, Konsole profiles, Bash dotfiles, fastfetch config.
+- **Asset pack** (optional, heavy): icons, themes, wallpapers, aurorae, and plasma assets.
+
+By default, sync operations use **core profile only**. Add `--with-assets` when you want the full visual pack.
 
 ## Features
 
-- Backup & restore:
-  - **KDE Plasma settings** (panels, widgets, layouts, desktop configuration)
-  - **KDE shortcuts** (global shortcuts, custom hotkeys)
-  - **KDE system settings** (session management, lockscreen, notifications, launcher)
-  - **KDE applications** (Dolphin file manager, KRunner)
-  - **Konsole profiles** and configuration
-  - **Bash configuration** (`.bashrc`, `.bash_profile`, `.bash_aliases`)
-  - **Themes** (KDE themes, icons, color schemes, Aurorae window decorations)
-  - **Wallpapers**
-  - **GTK theme integration** (GTK 3 and GTK 4 settings)
-  - **Font configuration**
-  - **Clipboard manager** (Klipper data)
-  - **Fastfetch configuration**
-- Unified script (`kde-sync.sh`) handles both export and import
-- Dependency checking and validation
-- Automatically pushes exported changes to Git
-- Handles ownership and KDE cache rebuilds for immediate use
-- Machine-agnostic warnings and guidance
-- Tracks itself in the repo for easy reuse
-
----
+- Safe import flow with confirmation prompt (`--yes` to skip prompt).
+- Optional backup before import (`--backup`).
+- Dry-run mode (`--dry-run`) for previewing actions.
+- Explicit git actions (`--git-commit`, `--git-push`) instead of automatic pushes.
+- Export sanitization of machine-specific wallpaper paths and obvious email strings.
+- Backward-compatible import support for older repo layouts (`config/`, `bash/`, `local-share/`).
 
 ## Usage
 
-### Export (push your current setup to the repo)
+### 1) Export
+
+Core profile only (default):
 
 ```bash
 chmod +x kde-sync.sh
-./kde-sync.sh -e
+./kde-sync.sh --export
 ```
 
-This will:
-- Collect all KDE, Bash, Konsole, themes, and wallpaper files.
-- Add them to the Git repository.
-- Commit and push to https://github.com/colehammond65/kde-settings.git.
+Export with full asset pack:
 
-Import (restore setup on this machine)
-
-```chmod +x kde-sync.sh
-./kde-sync.sh -i
+```bash
+./kde-sync.sh --export --with-assets
 ```
 
-This will:
-- Clone or update the repository.
-- Copy all files to their proper locations.
-- Fix permissions.
-- Rebuild KDE caches so settings are applied immediately.
+Export + commit + push explicitly:
 
-You may need to log out and back in and re-apply your Global Theme.
-
-Import One-Liner (new machine)
-
-If you are on a fresh system, you can restore everything in a single command:
-
-```
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/colehammond65/kde-settings/main/kde-sync.sh)" -i
+```bash
+./kde-sync.sh --export --with-assets --git-commit --git-push
 ```
 
-Or with wget:
+Preview only:
 
+```bash
+./kde-sync.sh --export --with-assets --dry-run
 ```
-bash -c "$(wget -qO- https://raw.githubusercontent.com/colehammond65/kde-settings/main/kde-sync.sh)" -i
+
+### 2) Import
+
+Core profile only:
+
+```bash
+./kde-sync.sh --import
 ```
 
-This will automatically download the script, clone the repo, and restore your KDE/Bash setup in one step.
+Import full profile with backup:
 
-## Notes / Caveats:
-
-### Machine-Specific Settings
-The script handles most KDE Plasma settings in a machine-agnostic way, but some settings may require manual adjustment:
-
-- **Screen Resolution & Layout**: Different screen resolutions or monitor setups may require adjusting panel positions and widget placements manually.
-- **Input Devices**: Touchpad, mouse, and keyboard settings are hardware-specific.
-- **KWin Effects**: GPU-specific compositor settings may need adjustment.
-- **Wayland vs X11**: Minor differences between display servers may require adjustments.
-
-### Important Configuration Files Backed Up
-
-**KDE Plasma Core:**
-- `plasmashellrc` - Panel layouts and widgets
-- `plasma-org.kde.plasma.desktop-appletsrc` - Widget configurations
-- All `kde*`, `plasma*`, `kwin*` configs
-
-**KDE Applications & Settings:**
-- `kglobalshortcutsrc` - Global keyboard shortcuts
-- `khotkeysrc` - Custom shortcuts
-- `ksmserverrc` - Session management
-- `kscreenlockerrc` - Lockscreen settings
-- `krunnerrc` - KRunner settings
-- `plasmanotifyrc` - Notification settings
-- `dolphinrc` - Dolphin file manager settings
-- `konsolerc` - Konsole terminal settings
-
-**Themes & Appearance:**
-- `~/.local/share/plasma` - Plasma themes
-- `~/.local/share/icons` - Icon themes
-- `~/.local/share/color-schemes` - Color schemes
-- `~/.local/share/aurorae` - Window decorations
-- `~/.local/share/wallpapers` - Wallpapers
-- `~/.config/gtk-3.0` and `gtk-4.0` - GTK theme integration
-- `~/.config/fontconfig` - Font configuration
-
-**Shell & Terminal:**
-- `.bashrc`, `.bash_profile`, `.bash_aliases` - Bash configuration
-- `~/.local/share/konsole` - Konsole profiles
-
-### Prerequisites
-- Git must be installed
-- For full functionality, ensure `kbuildsycoca6` is available (part of KDE Frameworks)
-- For theme/icon restoration, ensure the required theme packages are installed on the target machine
-
-## Structure
+```bash
+./kde-sync.sh --import --with-assets --backup
 ```
+
+Non-interactive import:
+
+```bash
+./kde-sync.sh --import --yes
+```
+
+### 3) Common options
+
+```text
+--with-assets         Include icons/themes/wallpapers/plasma assets
+--core-only           Force core-only mode
+--dry-run             Show actions without changing files
+--backup              Backup target files before import
+--yes                 Skip import confirmation
+--no-sanitize         Skip export sanitization
+--repo-dir <path>     Use a different local repo directory
+--repo-url <url>      Use a different git remote URL
+--branch <name>       Use a different git branch
+--git-commit          Commit export snapshot changes
+--git-push            Push export snapshot changes (implies commit)
+--commit-message <m>  Custom commit message
+```
+
+## Repository Layout
+
+```text
 kde-settings/
-├── kde-sync.sh       # Unified import/export script
-├── config/           # KDE configs, panels, widgets, fastfetch, GTK, fonts
-├── local-share/      # Themes, icons, wallpapers, Konsole profiles, Dolphin, Klipper
-├── bash/             # Bash configuration
+├── kde-sync.sh
+├── core-config/
+│   ├── config/
+│   ├── bash/
+│   └── local-share/
+├── asset-pack/
+│   └── local-share/
+├── config/            # legacy layout (import fallback)
+├── bash/              # legacy layout (import fallback)
+├── local-share/       # legacy layout (import fallback)
 └── README.md
+```
+
+## Notes and Caveats
+
+- KDE config can still contain host-specific details (display layout, hardware, plugins).
+- Export sanitization removes only the most common portability issues; it is intentionally conservative.
+- For best cross-machine results, use core sync first, then selectively enable asset pack.
+- Some changes still require a full logout/login before they appear.
+
+## Backups
+
+When `--backup` is enabled during import, backups are saved under:
+
+```text
+~/.local/state/kde-sync/backups/<timestamp>/
 ```
 
 ## Troubleshooting
 
-### Import Issues
+### Import looks incomplete
 
-**Panels or widgets don't appear correctly:**
-- Log out completely and log back in
-- Try re-applying your Global Theme from System Settings
-- If using different screen resolution, manually adjust panel positions
+- Log out and back in.
+- Re-apply your global theme.
+- If importing core-only, rerun with `--with-assets`.
 
-**Themes or icons missing:**
-- Ensure the theme/icon packages are installed: `sudo apt install <theme-package-name>`
-- Check System Settings → Appearance to verify theme availability
+### Asset themes/icons missing
 
-**Konsole profiles not showing:**
-- Restart Konsole after import
-- Check if profiles exist in `~/.local/share/konsole/`
+- Ensure relevant theme/icon packages are installed on target machine.
+- Verify files exist in `asset-pack/local-share/` (or legacy `local-share/`).
 
-**Shortcuts not working:**
-- Check System Settings → Shortcuts for conflicts
-- Some shortcuts may conflict with new system-specific settings
+### Git operations fail
 
-**Permission errors:**
-- The script attempts to fix ownership automatically
-- If issues persist, manually run: `sudo chown -R $USER:$USER ~/.config ~/.local`
+- Check remote access and credentials.
+- Confirm you ran export with `--git-commit` and/or `--git-push`.
+- Confirm branch and repo options are correct.
 
-### Export Issues
+### `kbuildsycoca6` missing
 
-**Git push fails:**
-- Ensure you have write access to the repository
-- Check your Git credentials are configured correctly
-- Verify the REPO URL in the script matches your repository
-
-**Missing files after export:**
-- Check the export summary for file counts
-- Some files may not exist if features aren't configured
-- Review the script output for any error messages
-
-### General Issues
-
-**Script fails with "command not found":**
-- Ensure Git is installed: `sudo apt install git`
-- For KDE cache rebuild on Debian/Ubuntu: `sudo apt install kdelibs5-bin` (KDE 5) or check your distribution's package for `kbuildsycoca6` (KDE 6)
-
-**Changes not taking effect:**
-- Some changes require a full logout/login
-- Try restarting Plasma: `kquitapp5 plasmashell && plasmashell &` (KDE 5) or `kquitapp6 plasmashell && plasmashell &` (KDE 6)
+- The script continues without cache rebuild.
+- Install KDE Frameworks tools package for your distro if needed.
 
 ## License
 
-This repository is personal configuration files and scripts. Feel free to reuse, adapt, or modify for your own setup.
+This repository contains personal configuration files and scripts. Reuse or adapt freely.

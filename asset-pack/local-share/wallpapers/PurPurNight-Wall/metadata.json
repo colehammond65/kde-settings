@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "l4k1987@gmail.com",
+                "Name": "l4k1"
+            }
+        ],
+        "Id": "PurPurNight-Wall",
+        "License": "GPLv3",
+        "Version": "1.0",
+        "Name": "PurPurNight-Wall",
+         "Name[x-test]": "xxPurPurNight-Wallxx"
+    }
+}
