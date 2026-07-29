@@ -219,7 +219,7 @@ update_repo() {
     run_cmd git -C "$REPO_DIR" checkout -b "$BRANCH" "origin/$BRANCH"
   fi
 
-  run_cmd git -C "$REPO_DIR" pull --rebase origin "$BRANCH"
+  run_cmd git -C "$REPO_DIR" pull --rebase --autostash origin "$BRANCH"
 }
 
 enable_fastfetch() {
@@ -261,7 +261,6 @@ sync_git_if_requested() {
     return 0
   fi
 
-  update_repo
   run_cmd git -C "$REPO_DIR" add "$CORE_ROOT" "$ASSET_ROOT"
 
   if (( DRY_RUN )); then
@@ -270,11 +269,14 @@ sync_git_if_requested() {
   fi
 
   if git -C "$REPO_DIR" diff --cached --quiet; then
+    update_repo
+    (( GIT_PUSH )) && run_cmd git -C "$REPO_DIR" push origin "$BRANCH"
     log "No staged changes to commit"
     return 0
   fi
 
   run_cmd git -C "$REPO_DIR" commit -m "$COMMIT_MESSAGE"
+  update_repo
   (( GIT_PUSH )) && run_cmd git -C "$REPO_DIR" push origin "$BRANCH"
 }
 
