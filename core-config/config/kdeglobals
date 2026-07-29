@@ -21,117 +21,102 @@ IntensityAmount=0
 IntensityEffect=0
 
 [Colors:Button]
-BackgroundAlternate=109,84,175
-BackgroundNormal=25,25,54
+BackgroundAlternate=114,89,175
+BackgroundNormal=40,42,54
 DecorationFocus=146,110,228
 DecorationHover=146,110,228
 ForegroundActive=146,110,228
-ForegroundInactive=139,145,157
+ForegroundInactive=102,106,115
 ForegroundLink=209,199,242
-ForegroundNegative=200,55,113
-ForegroundNeutral=104,91,182
-ForegroundNormal=211,218,227
-ForegroundPositive=0,170,127
-ForegroundVisited=136,136,204
+ForegroundNegative=255,85,85
+ForegroundNeutral=255,184,108
+ForegroundNormal=248,248,242
+ForegroundPositive=80,250,122
+ForegroundVisited=82,148,226
 
 [Colors:Complementary]
-BackgroundAlternate=22,22,47
-BackgroundNormal=22,22,47
-DecorationFocus=146,110,228
-DecorationHover=146,110,228
-ForegroundActive=146,110,228
-ForegroundInactive=176,182,189
-ForegroundLink=146,110,228
-ForegroundNegative=200,55,113
-ForegroundNeutral=109,85,170
-ForegroundNormal=211,218,227
-ForegroundPositive=0,170,127
-ForegroundVisited=136,136,204
-
-[Colors:Header]
-BackgroundAlternate=22,22,47
 DecorationFocus=146,110,228
 DecorationHover=146,110,228
 ForegroundActive=146,110,228
 ForegroundLink=146,110,228
 
 [Colors:Selection]
-BackgroundAlternate=107,82,171
-BackgroundNormal=107,82,171
+BackgroundAlternate=111,86,171
+BackgroundNormal=111,86,171
 DecorationFocus=146,110,228
 DecorationHover=146,110,228
 ForegroundActive=146,110,228
 ForegroundInactive=255,255,255
 ForegroundLink=209,199,242
-ForegroundNegative=200,55,113
-ForegroundNeutral=104,91,182
+ForegroundNegative=255,85,85
+ForegroundNeutral=255,184,108
 ForegroundNormal=255,255,255
-ForegroundPositive=0,170,127
-ForegroundVisited=136,136,204
+ForegroundPositive=80,250,122
+ForegroundVisited=189,195,199
 
 [Colors:Tooltip]
-BackgroundAlternate=22,22,47
-BackgroundNormal=22,22,47
+BackgroundAlternate=47,52,63
+BackgroundNormal=53,57,69
 DecorationFocus=146,110,228
 DecorationHover=146,110,228
 ForegroundActive=146,110,228
-ForegroundInactive=139,145,157
-ForegroundLink=146,110,228
-ForegroundNegative=200,55,113
-ForegroundNeutral=104,91,182
+ForegroundInactive=102,106,115
+ForegroundLink=209,199,242
+ForegroundNegative=255,85,85
+ForegroundNeutral=255,184,108
 ForegroundNormal=211,218,227
-ForegroundPositive=0,170,127
-ForegroundVisited=136,136,204
+ForegroundPositive=80,250,122
+ForegroundVisited=82,148,226
 
 [Colors:View]
-BackgroundAlternate=22,22,47
-BackgroundNormal=19,19,40
+BackgroundAlternate=43,45,59
+BackgroundNormal=30,31,41
 DecorationFocus=146,110,228
 DecorationHover=146,110,228
 ForegroundActive=146,110,228
-ForegroundInactive=139,145,157
-ForegroundLink=146,110,228
-ForegroundNegative=200,55,113
-ForegroundNeutral=104,91,182
-ForegroundNormal=211,218,227
-ForegroundPositive=0,170,127
-ForegroundVisited=136,136,204
+ForegroundInactive=102,106,115
+ForegroundLink=209,199,242
+ForegroundNegative=255,85,85
+ForegroundNeutral=255,184,108
+ForegroundNormal=248,248,242
+ForegroundPositive=80,250,122
+ForegroundVisited=124,183,255
 
 [Colors:Window]
-BackgroundAlternate=22,22,47
-BackgroundNormal=22,22,47
+BackgroundAlternate=47,52,63
+BackgroundNormal=40,42,54
 DecorationFocus=146,110,228
 DecorationHover=146,110,228
 ForegroundActive=146,110,228
-ForegroundInactive=139,145,157
-ForegroundLink=146,110,228
-ForegroundNegative=200,55,113
-ForegroundNeutral=104,91,182
-ForegroundNormal=211,218,227
-ForegroundPositive=0,170,127
-ForegroundVisited=136,136,204
+ForegroundInactive=102,106,115
+ForegroundLink=209,199,242
+ForegroundNegative=255,85,85
+ForegroundNeutral=255,184,108
+ForegroundNormal=248,248,242
+ForegroundPositive=80,250,122
+ForegroundVisited=68,71,90
 
 [General]
 AccentColor=146,110,228
-ColorSchemeHash=289b1813329e071aec801c027cd3d38a2b5c8862
+ColorSchemeHash=2e9d2b353cf82679444cc3c008c0bc2e80af0178
 LastUsedCustomAccentColor=146,110,228
 XftAntialias=true
 XftHintStyle=hintslight
 XftSubPixel=rgb
-fixed=Bitstream Vera Sans Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-font=DejaVu Sans Condensed,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-menuFont=DejaVu Sans Condensed,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-smallestReadableFont=DejaVu Sans Condensed,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-toolBarFont=DejaVu Sans Condensed,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=Adwaita Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+font=Adwaita Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+menuFont=Adwaita Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+smallestReadableFont=Adwaita Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
+toolBarFont=Adwaita Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
 
 [Icons]
-Theme=Papirus-Dark
+Theme=Win11-black-dark
 
 [KDE]
 AnimationDurationFactor=0
-LookAndFeelPackage=com.github.vinceliuice.Layan
+LookAndFeelPackage=Dracula
 ShowDeleteCommand=false
-contrast=4
+contrast=5
 frameContrast=0.2
 
 [KFileDialog Settings]
@@ -156,10 +141,10 @@ EnableRemoteFolderThumbnail=false
 MaximumRemoteSize=0
 
 [WM]
-activeBackground=22,22,47
-activeBlend=22,22,47
-activeFont=DejaVu Sans Condensed,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+activeBackground=47,52,63
+activeBlend=47,52,63
+activeFont=Adwaita Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
 activeForeground=211,218,227
-inactiveBackground=22,22,47
-inactiveBlend=22,22,47
-inactiveForeground=141,147,159
+inactiveBackground=47,52,63
+inactiveBlend=47,52,63
+inactiveForeground=102,106,115

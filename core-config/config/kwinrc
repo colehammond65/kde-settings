@@ -3,11 +3,11 @@ Id_1=3e73b0dc-3122-48f0-adb1-5b2a17219ac5
 Number=1
 Rows=1
 
+[EdgeBarrier]
+EdgeBarrier=0
+
 [Effect-overview]
 BorderActivate=9
-
-[ElectricBorders]
-BottomRight=ShowDesktop
 
 [Input]
 TabletMode=off
@@ -16,8 +16,24 @@ TabletMode=off
 padding=4
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 
+[Tiling][3e73b0dc-3122-48f0-adb1-5b2a17219ac5][0e294072-1343-4e42-bf68-65b4e7b079f5]
+padding=0
+tiles={"layoutDirection":"horizontal","tiles":[{"layoutDirection":"vertical","tiles":[{"height":0.5},{"height":0.5}],"width":0.5},{"width":0.5}]}
+
+[Tiling][3e73b0dc-3122-48f0-adb1-5b2a17219ac5][2e6d6eca-f249-4f14-9d38-2da9bb5a30d0]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
 [Tiling][3e73b0dc-3122-48f0-adb1-5b2a17219ac5][331e2880-548f-4b3e-9118-7d83cd2340a2]
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][3e73b0dc-3122-48f0-adb1-5b2a17219ac5][5ae2b719-5170-4a59-9a89-0a838dea1637]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][3e73b0dc-3122-48f0-adb1-5b2a17219ac5][83665cb6-67c8-4f62-8d71-da84fb2c5ce2]
+padding=0
+tiles={"layoutDirection":"horizontal","tiles":[{"layoutDirection":"vertical","tiles":[{"height":0.5},{"height":0.5,"layoutDirection":"horizontal","tiles":[{"width":0.7481481481481436},{"width":0.25185185185185643}]}],"width":1}]}
 
 [Tiling][3e73b0dc-3122-48f0-adb1-5b2a17219ac5][a424c10f-b746-4956-bfe7-b0e86cde6f31]
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
@@ -25,9 +41,9 @@ tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"wi
 [Tiling][3e73b0dc-3122-48f0-adb1-5b2a17219ac5][d795a864-b3db-42aa-95a6-5b6545a5f765]
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 
-[Xwayland]
-Scale=1.25
+[Tiling][3e73b0dc-3122-48f0-adb1-5b2a17219ac5][def2fa32-fa83-4e69-95af-f4fd324d2597]
+padding=0
+tiles={"layoutDirection":"floating","tiles":[]}
 
-[org.kde.kdecoration2]
-library=org.kde.kwin.aurorae.v2
-theme=__aurorae__svg__PurPurNight-Aurorae-6
+[Xwayland]
+Scale=1
