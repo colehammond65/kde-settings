@@ -130,7 +130,15 @@ plugin=org.kde.plasma.digitalclock
 
 [Containments][123][Applets][141][Configuration]
 popupHeight=451
-popupWidth=525
+popupWidth=810
+
+[Containments][123][Applets][141][Configuration][Appearance]
+enabledCalendarPlugins=astronomicalevents,holidaysevents
+use24hFormat=2
+
+[Containments][123][Applets][141][Configuration][ConfigDialog]
+DialogHeight=630
+DialogWidth=810
 
 [Containments][123][Applets][160]
 immutability=1
